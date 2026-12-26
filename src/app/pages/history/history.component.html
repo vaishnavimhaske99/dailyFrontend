@@ -1,0 +1,142 @@
+<div class="history-page">
+
+  <!-- Page Heading -->
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">YOUR WORKSPACE</span>
+      <h1>Advertisement History</h1>
+      <p>Manage and reuse all your previously generated advertisements.</p>
+    </div>
+
+    <div class="history-count">
+      <strong>{{ totalHistory }}</strong>
+      <span>Total Generated Ads</span>
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div class="history-summary">
+    <div class="summary-icon">◷</div>
+    <div>
+      <h3>Your Creative Journey</h3>
+      <p>All your generated advertisement content in one place.</p>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="history-toolbar">
+
+    <div class="history-search">
+      <span>⌕</span>
+      <input
+        type="text"
+        [(ngModel)]="searchText"
+        placeholder="Search advertisements..."
+      >
+    </div>
+
+    <select [(ngModel)]="selectedPlatform">
+      <option *ngFor="let platform of platforms" [value]="platform">
+        {{ platform === 'All' ? 'All Platforms' : platform }}
+      </option>
+    </select>
+
+  </div>
+
+  <!-- History Table -->
+  <div class="history-table-wrapper">
+
+    <table>
+      <thead>
+        <tr>
+          <th>ADVERTISEMENT</th>
+          <th>PLATFORM</th>
+          <th>CATEGORY</th>
+          <th>DATE</th>
+          <th>STATUS</th>
+          <th>ACTIONS</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let ad of filteredHistory">
+
+          <td>
+            <div class="ad-name">
+              <div class="ad-icon">✦</div>
+              <strong>{{ ad.name }}</strong>
+            </div>
+          </td>
+
+          <td>
+            <span class="platform-badge" [ngClass]="ad.platform.toLowerCase()">
+              {{ ad.platform }}
+            </span>
+          </td>
+
+          <td>{{ ad.category }}</td>
+
+          <td>{{ ad.date }}</td>
+
+          <td>
+            <span class="status-badge">{{ ad.status }}</span>
+          </td>
+
+          <td>
+            <div class="action-buttons">
+              <button title="View" (click)="viewAd(ad)">View</button>
+              <button title="Copy" (click)="copyContent(ad)">Copy</button>
+            </div>
+          </td>
+
+        </tr>
+
+        <tr *ngIf="filteredHistory.length === 0">
+          <td colspan="6" class="empty-message">
+            <h3>No advertisements found</h3>
+            <p>Try another search or platform.</p>
+          </td>
+        </tr>
+
+      </tbody>
+    </table>
+
+  </div>
+
+  <!-- View Advertisement Modal -->
+  <div class="modal-overlay" *ngIf="selectedAd" (click)="closeAd()">
+
+    <div class="history-modal" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">ADVERTISEMENT DETAILS</span>
+          <h2>{{ selectedAd.name }}</h2>
+        </div>
+
+        <button class="close-button" (click)="closeAd()">×</button>
+      </div>
+
+      <div class="modal-content">
+        <label>Platform</label>
+        <p>{{ selectedAd.platform }}</p>
+
+        <label>Category</label>
+        <p>{{ selectedAd.category }}</p>
+
+        <label>Advertisement Caption</label>
+        <p class="caption-content">{{ selectedAd.caption }}</p>
+
+        <label>Hashtags</label>
+        <p class="hashtags">{{ selectedAd.hashtags }}</p>
+      </div>
+
+      <button class="copy-button" (click)="copyContent(selectedAd)">
+        Copy Advertisement Content
+      </button>
+
+    </div>
+
+  </div>
+
+</div>

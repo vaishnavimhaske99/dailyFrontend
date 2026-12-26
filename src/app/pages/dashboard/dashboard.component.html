@@ -1,0 +1,602 @@
+
+<div class="success-toast" *ngIf="showToast">
+  <div class="toast-icon">✓</div>
+  <div class="toast-content">
+    <strong>Notification</strong>
+    <p>{{ toastMessage }}</p>
+  </div>
+  <button (click)="closeToast()">×</button>
+</div>
+
+<div class="dashboard-page">
+
+  <!-- Welcome Banner -->
+  <section class="welcome-banner">
+    <div class="welcome-content">
+      <span class="welcome-tag">✦ YOUR PERSONAL PRODUCTIVITY SPACE</span>
+      <h1>Good Morning, {{ userName }}! 👋</h1>
+      <p class="welcome-quote">
+        “A little progress each day<br>
+        leads to big results.”
+      </p>
+      <button class="add-task-btn" routerLink="/ad-generator">
+        + Add New Task <span>→</span>
+      </button>
+    </div>
+
+    <div class="welcome-art">
+      <div class="art-circle"></div>
+      <div class="art-emoji">☕</div>
+      <span class="art-message">You Got This! ♡</span>
+      <span class="art-sparkle">✦</span>
+    </div>
+  </section>
+
+  <!-- Statistics -->
+  <section class="stats-grid">
+
+    <div class="stat-card purple-card">
+      <div class="stat-icon">☑</div>
+      <div>
+        <p>Total Tasks</p>
+        <h2>{{ allTasks.length }}</h2>
+        <span>All your planned tasks</span>
+      </div>
+    </div>
+
+    <div class="stat-card green-card">
+      <div class="stat-icon">✓</div>
+      <div>
+        <p>Completed</p>
+        <h2>{{ completedTasks }}</h2>
+        <span>Great progress!</span>
+      </div>
+    </div>
+
+    <div class="stat-card orange-card">
+      <div class="stat-icon">◷</div>
+      <div>
+        <p>Pending</p>
+        <h2>{{ pendingTasks }}</h2>
+        <span>Keep moving</span>
+      </div>
+    </div>
+
+    <div class="stat-card blue-card">
+      <div class="stat-icon">🔥</div>
+      <div>
+        <p>Current Streak</p>
+        <h2>{{ currentStreak }} Days</h2>
+        <span>Keep going!</span>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- Main Dashboard Grid -->
+  <section class="dashboard-grid">
+
+    <!-- Today's Schedule -->
+    <div class="dashboard-card schedule-card">
+
+      <div class="card-heading">
+        <div>
+          <h2>▦ Today's Schedule</h2>
+          <p>Your activities for today</p>
+        </div>
+        <a routerLink="/ad-generator">View All →</a>
+      </div>
+
+      <div class="schedule-list">
+
+        <div class="schedule-item" *ngFor="let task of todayTasks">
+
+          <div class="schedule-time">{{ task.time }}</div>
+
+          <div class="timeline-marker">
+            <span [class.done]="task.status === 'Completed'">
+              {{ task.status === 'Completed' ? '✓' : '' }}
+            </span>
+          </div>
+
+          <div class="schedule-details">
+            <h3>{{ task.title }}</h3>
+            <p>{{ task.description || 'Stay consistent with your routine.' }}</p>
+          </div>
+
+          <span class="category-tag" [ngClass]="task.category.toLowerCase()">
+            {{ task.category }}
+          </span>
+
+        </div>
+
+        <div class="empty-state" *ngIf="todayTasks.length === 0">
+          No tasks planned yet. Add your first task!
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Dynamic Weekly Progress -->
+    <div class="dashboard-card weekly-card">
+
+      <div class="card-heading">
+        <div>
+          <h2>▥ Weekly Progress</h2>
+          <p>Your overall productivity this week</p>
+        </div>
+        <a routerLink="/campaigns">View Report →</a>
+      </div>
+
+      <div class="weekly-content">
+
+        <div class="progress-ring"
+             [style.background]="'conic-gradient(#7138e8 ' + overallWeeklyProgress + '%, #eee8fc 0)'">
+
+          <div class="progress-inner">
+            <strong>{{ overallWeeklyProgress }}%</strong>
+          </div>
+
+        </div>
+
+        <div class="weekly-message">
+          <h3>{{ weeklyProgressMessage }}</h3>
+          <p>{{ weeklyProgressDescription }}</p>
+
+          <strong>
+            {{ overallWeeklyCompleted }} of {{ overallWeeklyTotal }}
+            Activities
+          </strong>
+        </div>
+
+      </div>
+
+      <!-- Weekly Activity Breakdown -->
+      <div class="weekly-breakdown">
+
+        <div class="weekly-breakdown-item">
+          <span class="breakdown-dot task-dot"></span>
+          <span>Tasks</span>
+          <strong>{{ weeklyTaskCompleted }}/{{ weeklyTaskTotal }}</strong>
+        </div>
+
+        <div class="weekly-breakdown-item">
+          <span class="breakdown-dot routine-dot"></span>
+          <span>Routines</span>
+          <strong>{{ routineWeeklyCompleted }}/{{ routineWeeklyTotal }}</strong>
+        </div>
+
+        <div class="weekly-breakdown-item">
+          <span class="breakdown-dot habit-dot"></span>
+          <span>Habits</span>
+          <strong>{{ weeklyHabitCompleted }}/{{ weeklyHabitTotal }}</strong>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Dynamic Achievements -->
+    <div class="dashboard-card achievements-card">
+
+      <div class="card-heading">
+        <div>
+          <h2>🏆 Achievements</h2>
+          <p>Your personal milestones</p>
+        </div>
+        <a routerLink="/history">View All →</a>
+      </div>
+
+      <!-- Achievement Summary -->
+      <div class="achievement-feature">
+
+        <div class="trophy-icon">🏆</div>
+
+        <h3>{{ unlockedAchievements }} / {{ achievements.length }}</h3>
+
+        <p>Achievements Unlocked</p>
+
+        <div class="achievement-progress-track">
+          <div class="achievement-progress-fill"
+               [style.width.%]="achievementProgress">
+          </div>
+        </div>
+
+        <strong>{{ achievementProgress }}% Completed</strong>
+
+      </div>
+
+      <!-- Achievement List -->
+      <div class="achievement-list">
+
+        <div class="achievement-item"
+             *ngFor="let achievement of achievements"
+             [class.achievement-locked]="!achievement.unlocked">
+
+          <span class="achievement-icon">
+            {{ achievement.icon }}
+          </span>
+
+          <div class="achievement-info">
+            <strong>{{ achievement.title }}</strong>
+            <small>{{ achievement.description }}</small>
+          </div>
+
+          <span class="achievement-status">
+            {{ achievement.unlocked ? '✓' : '🔒' }}
+          </span>
+
+        </div>
+
+      </div>
+
+      <div class="achievement-empty"
+           *ngIf="achievements.length === 0">
+        Complete your activities to unlock achievements! 🌱
+      </div>
+
+    </div>
+
+    <!-- Weekly Routine Analytics -->
+    <section class="routine-analytics-section">
+
+      <div class="routine-analytics-header">
+        <div>
+          <span class="section-eyebrow">YOUR ROUTINE INSIGHTS</span>
+          <h2>Weekly Routine Analytics 📊</h2>
+          <p>Track your consistency and celebrate your progress.</p>
+        </div>
+
+        <button class="analytics-report-btn" routerLink="/campaigns">
+          View Full Report →
+        </button>
+      </div>
+
+      <div class="routine-analytics-loading"
+           *ngIf="routineAnalyticsLoading">
+        <div class="habit-loader"></div>
+        <p>Loading weekly analytics...</p>
+      </div>
+
+      <div class="routine-analytics-error"
+           *ngIf="!routineAnalyticsLoading && routineAnalyticsError">
+        {{ routineAnalyticsError }}
+      </div>
+
+      <ng-container *ngIf="!routineAnalyticsLoading && !routineAnalyticsError">
+
+        <!-- Analytics Cards -->
+        <div class="routine-analytics-cards">
+
+          <div class="routine-analytics-card analytics-completed">
+            <div class="analytics-card-icon">✓</div>
+            <div>
+              <span>Completed</span>
+              <h3>{{ routineWeeklyCompleted }}</h3>
+              <small>Great work!</small>
+            </div>
+          </div>
+
+          <div class="routine-analytics-card analytics-pending">
+            <div class="analytics-card-icon">◷</div>
+            <div>
+              <span>Pending</span>
+              <h3>{{ routineWeeklyPending }}</h3>
+              <small>Keep moving</small>
+            </div>
+          </div>
+
+          <div class="routine-analytics-card analytics-missed">
+            <div class="analytics-card-icon">!</div>
+            <div>
+              <span>Missed</span>
+              <h3>{{ routineWeeklyMissed }}</h3>
+              <small>Try again tomorrow</small>
+            </div>
+          </div>
+
+          <div class="routine-analytics-card analytics-skipped">
+            <div class="analytics-card-icon">↗</div>
+            <div>
+              <span>Skipped</span>
+              <h3>{{ routineWeeklySkipped }}</h3>
+              <small>Saved records</small>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Weekly Performance -->
+        <div class="routine-analytics-main-grid">
+
+          <div class="routine-analytics-panel">
+
+            <div class="analytics-panel-heading">
+              <div>
+                <h3>Weekly Completion Rate</h3>
+                <p>{{ routineWeekLabel }}</p>
+              </div>
+              <span class="analytics-heading-icon">🎯</span>
+            </div>
+
+            <div class="routine-progress-content">
+
+              <div class="routine-progress-ring"
+                   [style.background]="'conic-gradient(#7138e8 ' + routineCompletionPercentage + '%, #eee8fc 0)'">
+
+                <div class="routine-progress-inner">
+                  <strong>{{ routineCompletionPercentage }}%</strong>
+                  <span>Completed</span>
+                </div>
+
+              </div>
+
+              <div class="routine-progress-details">
+                <h3>{{ routineWeeklyCompleted }} / {{ routineWeeklyTotal }}</h3>
+                <p>Total routine activities</p>
+
+                <div class="routine-progress-legend">
+                  <span><i class="legend-dot completed-dot"></i>Completed</span>
+                  <span><i class="legend-dot pending-dot"></i>Pending</span>
+                  <span><i class="legend-dot missed-dot"></i>Missed</span>
+                  <span><i class="legend-dot skipped-dot"></i>Skipped</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Best Day -->
+          <div class="routine-analytics-panel best-day-panel">
+
+            <div class="analytics-panel-heading">
+              <div>
+                <h3>Best Performing Day</h3>
+                <p>Your most productive day this week</p>
+              </div>
+              <span class="analytics-heading-icon">🏆</span>
+            </div>
+
+            <div class="best-day-content">
+              <div class="best-day-icon">🌟</div>
+              <h2>{{ bestRoutineDay }}</h2>
+              <p>Keep building your consistency!</p>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Daily Performance -->
+        <div class="routine-analytics-panel daily-performance-panel">
+
+          <div class="analytics-panel-heading">
+            <div>
+              <h3>Daily Performance</h3>
+              <p>Your routine completion percentage over 7 days</p>
+            </div>
+            <span class="analytics-heading-icon">📈</span>
+          </div>
+
+          <div class="routine-chart">
+
+            <div class="routine-chart-column"
+                 *ngFor="let day of dailyRoutineSummary">
+
+              <strong class="routine-chart-value">
+                {{ getRoutineDailyPercentage(day) }}%
+              </strong>
+
+              <div class="routine-chart-bar-area">
+                <div class="routine-chart-bar"
+                     [style.height.%]="getRoutineDailyPercentage(day) || 3">
+                </div>
+              </div>
+
+              <strong class="routine-chart-day">
+                {{ day.routineDate | date:'EEE' }}
+              </strong>
+
+              <span class="routine-chart-date">
+                {{ day.routineDate | date:'dd MMM' }}
+              </span>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Previous Week Comparison -->
+        <div class="routine-analytics-panel routine-comparison-panel">
+
+          <div class="analytics-panel-heading">
+            <div>
+              <h3>Previous Week Comparison</h3>
+              <p>Compare your weekly productivity</p>
+            </div>
+            <span class="analytics-heading-icon">📊</span>
+          </div>
+
+          <div class="routine-comparison-grid">
+
+            <div class="routine-comparison-item">
+              <span>Previous Week</span>
+              <h2>{{ previousRoutineCompletionPercentage }}%</h2>
+              <small>{{ previousRoutineTotal }} activities</small>
+            </div>
+
+            <div class="routine-comparison-arrow">
+              <span *ngIf="routineCompletionDifference > 0">↗</span>
+              <span *ngIf="routineCompletionDifference < 0">↘</span>
+              <span *ngIf="routineCompletionDifference === 0">→</span>
+            </div>
+
+            <div class="routine-comparison-item current-week-comparison">
+              <span>Current Week</span>
+              <h2>{{ routineCompletionPercentage }}%</h2>
+              <small>{{ routineWeeklyTotal }} activities</small>
+            </div>
+
+          </div>
+
+          <div class="routine-comparison-message"
+               [class.improved]="routineCompletionDifference > 0"
+               [class.decreased]="routineCompletionDifference < 0">
+
+            <ng-container *ngIf="routineCompletionDifference > 0">
+              🎉 Excellent! Completion rate improved by
+              {{ routineCompletionDifference }} percentage points.
+            </ng-container>
+
+            <ng-container *ngIf="routineCompletionDifference < 0">
+              Your completion rate decreased by
+              {{ routineCompletionDifference * -1 }} percentage points.
+            </ng-container>
+
+            <ng-container *ngIf="routineCompletionDifference === 0">
+              Your completion rate is unchanged compared to last week.
+            </ng-container>
+
+          </div>
+
+        </div>
+
+      </ng-container>
+
+    </section>
+
+    <!-- Today's Completed Habits -->
+    <section class="dashboard-habits">
+
+      <div class="habit-section-header">
+        <div>
+          <span class="section-eyebrow">DAILY ACHIEVEMENTS</span>
+          <h2>Today's Completed Habits 🌱</h2>
+          <p>Celebrate every small achievement.</p>
+        </div>
+
+        <button class="view-habits-btn" (click)="goToAction('habit')">
+          View All Habits <span>→</span>
+        </button>
+      </div>
+
+      <div class="habit-summary" *ngIf="!habitLoading">
+
+        <div class="habit-summary-info">
+          <div>
+            <strong>{{ completedHabits }} / {{ habits.length }}</strong>
+            <span>Habits completed today</span>
+          </div>
+          <div class="habit-summary-percentage">
+            {{ habitProgress }}%
+          </div>
+        </div>
+
+        <div class="habit-summary-track">
+          <div [style.width.%]="habitProgress"></div>
+        </div>
+
+      </div>
+
+      <div class="habit-loading" *ngIf="habitLoading">
+        <div class="habit-loader"></div>
+        <p>Loading today's achievements...</p>
+      </div>
+
+      <div class="dashboard-habit-grid"
+           *ngIf="!habitLoading && todayCompletedHabits.length > 0">
+
+        <div class="dashboard-habit-card habit-done"
+             *ngFor="let habit of todayCompletedHabits">
+
+          <div class="dashboard-habit-top">
+            <div class="dashboard-habit-icon">{{ habit.icon }}</div>
+            <span class="habit-status status-done">✓ Completed</span>
+          </div>
+
+          <h3>{{ habit.title }}</h3>
+
+          <p class="dashboard-habit-description">
+            {{ habit.description || 'Great job! Keep it up.' }}
+          </p>
+
+          <div class="dashboard-habit-meta">
+            <span>🎯 Daily Target: {{ habit.target }}</span>
+          </div>
+
+          <button
+            class="dashboard-habit-action action-completed"
+            [disabled]="habitActionLoadingId === habit.id"
+            (click)="toggleDashboardHabit(habit)">
+
+            {{ habitActionLoadingId === habit.id
+              ? 'Updating...'
+              : '✓ Completed Today' }}
+
+          </button>
+
+        </div>
+
+      </div>
+
+      <div class="dashboard-habit-empty"
+           *ngIf="!habitLoading && todayCompletedHabits.length === 0">
+
+        <div>🌱</div>
+        <h3>No completed habits today</h3>
+        <p>Complete your daily habits and your achievements will appear here.</p>
+
+        <button (click)="goToAction('habit')">
+          Go to Habit Tracker →
+        </button>
+
+      </div>
+
+    </section>
+
+  </section>
+
+  <!-- Upcoming Tasks -->
+  <section class="dashboard-card upcoming-card">
+
+    <div class="card-heading">
+      <div>
+        <h2>◷ Upcoming Tasks</h2>
+        <p>What's coming next?</p>
+      </div>
+      <a routerLink="/ad-generator">View All →</a>
+    </div>
+
+    <div class="upcoming-list">
+
+      <div class="upcoming-item" *ngFor="let task of upcomingTasks">
+        <span class="task-circle"></span>
+        <strong>{{ task.title }}</strong>
+
+        <span class="priority-tag" [ngClass]="task.priority.toLowerCase()">
+          {{ task.priority }}
+        </span>
+
+        <span class="upcoming-time">{{ task.time }}</span>
+      </div>
+
+      <p class="empty-state" *ngIf="upcomingTasks.length === 0">
+        No upcoming tasks.
+      </p>
+
+    </div>
+
+  </section>
+
+  <!-- Motivation Footer -->
+  <section class="motivation-banner">
+    <span class="motivation-plant">🌱</span>
+    <div>
+      <h3>Small steps every day</h3>
+      <p>lead to a healthier, happier you!</p>
+    </div>
+    <span class="motivation-heart">♡</span>
+  </section>
+
+</div>

@@ -1,0 +1,332 @@
+
+<div class="habit-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">YOUR PERSONAL GROWTH SPACE</span>
+      <h1>Habit Tracker <span>🌱</span></h1>
+      <p>Build small habits. Create remarkable changes.</p>
+    </div>
+
+    <button class="add-habit-btn" (click)="openAddHabit()">
+      <span>＋</span> Add New Habit
+    </button>
+  </div>
+
+  <!-- Welcome Banner -->
+  <section class="habit-banner">
+    <div class="banner-content">
+      <span class="banner-tag">✦ EVERY DAY IS A NEW OPPORTUNITY</span>
+      <h2>Become 1% better<br>every single day.</h2>
+      <p>Consistency is the secret to achieving extraordinary things.</p>
+      <div class="banner-progress">
+        <div class="banner-progress-track">
+          <div [style.width.%]="completionRate"></div>
+        </div>
+        <span>{{ completionRate }}% completed today</span>
+      </div>
+    </div>
+
+    <div class="banner-illustration">
+      <div class="illustration-circle"></div>
+      <div class="illustration-emoji">🌱</div>
+      <span class="floating-star star-one">✦</span>
+      <span class="floating-star star-two">✧</span>
+      <div class="illustration-label">Grow Every Day ♡</div>
+    </div>
+  </section>
+
+  <!-- Statistics -->
+  <section class="stats-grid">
+
+    <div class="stat-card purple">
+      <div class="stat-icon">🎯</div>
+      <div>
+        <span>Total Habits</span>
+        <h2>{{ totalHabits }}</h2>
+        <small>Your daily goals</small>
+      </div>
+    </div>
+
+    <div class="stat-card green">
+      <div class="stat-icon">✓</div>
+      <div>
+        <span>Completed Today</span>
+        <h2>{{ completedToday }}</h2>
+        <small>Great achievement!</small>
+      </div>
+    </div>
+
+    <div class="stat-card orange">
+      <div class="stat-icon">◷</div>
+      <div>
+        <span>Remaining</span>
+        <h2>{{ pendingToday }}</h2>
+        <small>Keep pushing forward</small>
+      </div>
+    </div>
+
+    <div class="stat-card blue">
+      <div class="stat-icon">⚡</div>
+      <div>
+        <span>Success Rate</span>
+        <h2>{{ completionRate }}%</h2>
+        <small>Today's performance</small>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- Habit Section -->
+  <section class="habit-section">
+
+    <div class="section-heading">
+      <div>
+        <h2>My Daily Habits</h2>
+        <p>Stay consistent and track your daily progress.</p>
+      </div>
+
+      <span class="date-label">📅 {{ getTodayDate() }}</span>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-state" *ngIf="loading">
+      <div class="loader"></div>
+      <p>Loading your habits...</p>
+    </div>
+
+    <!-- Error -->
+    <div class="error-message" *ngIf="errorMessage && !showHabitModal">
+      {{ errorMessage }}
+      <button (click)="loadHabits()">Retry</button>
+    </div>
+
+    <!-- Habit Cards -->
+    <div class="habit-grid" *ngIf="!loading && habits.length > 0">
+
+    
+<div class="habit-card"
+     *ngFor="let habit of habits"
+     [class.completed-card]="habit.isCompletedToday">
+
+  <!-- Card Header -->
+  <div class="habit-card-top">
+
+    <div class="habit-icon">
+      {{ habit.icon }}
+    </div>
+
+    <div class="habit-actions">
+      <button type="button"
+              title="Edit Habit"
+              (click)="editHabit(habit)">✎</button>
+
+      <button type="button"
+              title="Delete Habit"
+              (click)="deleteHabit(habit)">⋯</button>
+    </div>
+
+  </div>
+
+  <!-- Habit Information -->
+  <div class="habit-info">
+    <h3>{{ habit.title }}</h3>
+
+    <p>
+      {{ habit.description || 'Make today count!' }}
+    </p>
+  </div>
+
+  <!-- Weekly Summary -->
+  <div class="weekly-summary">
+
+    <div>
+      <span class="weekly-label">WEEKLY PROGRESS</span>
+      <strong>{{ getWeeklyCompleted(habit) }} / 7 Days</strong>
+    </div>
+
+    <span class="weekly-percentage">
+      {{ getWeeklyProgress(habit) }}%
+    </span>
+
+  </div>
+
+  <!-- Weekly Progress Bar -->
+  <div class="weekly-progress-track">
+    <div class="weekly-progress-fill"
+         [style.width.%]="getWeeklyProgress(habit)">
+    </div>
+  </div>
+
+  <!-- Seven Days -->
+  <div class="weekly-tracker">
+
+    <div class="week-day"
+         *ngFor="let day of habit.weeklyDays"
+         [class.day-completed]="day.completed"
+         [class.day-today]="day.isToday"
+         [class.day-future]="day.isFuture">
+
+      <span class="week-day-name">
+        {{ day.day }}
+      </span>
+
+      <div class="week-day-status">
+
+        <span *ngIf="day.completed">✓</span>
+
+        <span *ngIf="!day.completed && day.isFuture">–</span>
+
+        <span *ngIf="!day.completed && !day.isFuture">○</span>
+
+      </div>
+
+      <span class="week-day-date">
+        {{ day.date.substring(8, 10) }}
+      </span>
+
+      <span class="today-indicator" *ngIf="day.isToday">
+        TODAY
+      </span>
+
+    </div>
+
+  </div>
+
+  <!-- Streak -->
+  <div class="habit-meta">
+    <span>🔥 {{ habit.streak }} day streak</span>
+    <span>🎯 Daily target: {{ habit.target }}</span>
+  </div>
+
+  <!-- Today's Action -->
+  <button
+    class="complete-btn"
+    [class.completed-btn]="habit.isCompletedToday"
+    [disabled]="habit.weeklyDays.length === 0"
+    (click)="toggleHabit(habit)">
+
+    <span>
+      {{ habit.isCompletedToday ? '✓' : '○' }}
+    </span>
+
+    {{ habit.isCompletedToday
+      ? 'Completed Today'
+      : 'Mark Today as Complete' }}
+
+  </button>
+
+</div>
+
+
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state"
+         *ngIf="!loading && habits.length === 0">
+
+      <div class="empty-icon">🌱</div>
+      <h3>Your growth journey starts here!</h3>
+      <p>Create your first habit and start building a better routine.</p>
+
+      <button (click)="openAddHabit()">
+        ＋ Create Your First Habit
+      </button>
+
+    </div>
+
+  </section>
+
+  <!-- Motivation Banner -->
+  <section class="motivation-card">
+    <div class="motivation-icon">💜</div>
+    <div>
+      <h3>Remember: Progress, not perfection.</h3>
+      <p>Every small action you take today brings you closer to your goals.</p>
+    </div>
+    <span class="motivation-star">✦</span>
+  </section>
+
+  <!-- Success Toast -->
+  <div class="success-toast" *ngIf="successMessage">
+    <span>✓</span>
+    {{ successMessage }}
+  </div>
+
+  <!-- Add / Edit Habit Modal -->
+  <div class="modal-overlay"
+       *ngIf="showHabitModal"
+       (click)="closeModal()">
+
+    <div class="habit-modal"
+         (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">BUILD YOUR ROUTINE</span>
+          <h2>{{ isEditing ? 'Edit Habit' : 'Create New Habit' }}</h2>
+          <p>Small habits lead to big changes.</p>
+        </div>
+
+        <button class="modal-close"
+                (click)="closeModal()">×</button>
+      </div>
+
+      <div class="form-group">
+        <label>Habit Name *</label>
+        <input type="text"
+               [(ngModel)]="habitForm.title"
+               placeholder="e.g. Drink 8 glasses of water"
+               maxlength="100">
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <textarea [(ngModel)]="habitForm.description"
+                  placeholder="Write a short description..."
+                  rows="3"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Choose an Icon</label>
+
+        <div class="icon-picker">
+          <button type="button"
+                  *ngFor="let icon of habitIcons"
+                  [class.selected]="habitForm.icon === icon"
+                  (click)="habitForm.icon = icon">
+            {{ icon }}
+          </button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Daily Target</label>
+        <input type="number"
+               [(ngModel)]="habitForm.target"
+               min="1"
+               max="100">
+      </div>
+
+      <div class="form-error" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </div>
+
+      <div class="modal-actions">
+        <button class="cancel-btn"
+                (click)="closeModal()">
+          Cancel
+        </button>
+
+        <button class="save-btn"
+                [disabled]="saving"
+                (click)="saveHabit()">
+          {{ saving ? 'Saving...' : (isEditing ? 'Update Habit' : 'Create Habit') }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+</div>

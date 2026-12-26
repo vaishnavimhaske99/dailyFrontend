@@ -1,0 +1,213 @@
+
+<div class="dashboard-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+
+    <!-- Brand -->
+    <div class="brand">
+      <div class="brand-logo">D</div>
+      <div>
+        <h2>Daily<span>Flow</span></h2>
+        <small>Your Personal Life Planner</small>
+      </div>
+    </div>
+
+    <div class="menu-title">MY WORKSPACE</div>
+
+    <!-- Main Navigation -->
+    <nav class="menu">
+
+      <a routerLink="/dashboard"
+         routerLinkActive="active"
+         [routerLinkActiveOptions]="{exact:true}">
+        <span>▦</span> Dashboard
+      </a>
+
+      <a routerLink="/ad-generator" routerLinkActive="active">
+        <span>☑</span> My Daily Tasks
+      </a>
+
+      <a routerLink="/campaigns" routerLinkActive="active">
+        <span>▦</span> Weekly Routine
+      </a>
+
+      <a routerLink="/templates" routerLinkActive="active">
+        <span>🌱</span> Habit Tracker
+      </a>
+
+    </nav>
+
+    <div class="menu-title second-title">PERSONAL</div>
+
+    <nav class="menu">
+
+      <a routerLink="/history" routerLinkActive="active">
+        <span>◷</span> Completed Tasks
+      </a>
+
+      <a routerLink="/settings" routerLinkActive="active">
+        <span>⚙</span> Settings
+      </a>
+
+      <a routerLink="/help" routerLinkActive="active">
+        <span>?</span> Help & Support
+      </a>
+
+    </nav>
+
+    <!-- Motivation Card -->
+    <div class="sidebar-bottom">
+
+      <div class="upgrade-card">
+        <div class="upgrade-icon">✦</div>
+
+        <h3>Stay Consistent!</h3>
+
+        <p>
+          Small daily improvements lead to remarkable results.
+          Keep building your best routine.
+        </p>
+
+        <div class="sidebar-motivation">
+          Make Today Count →
+        </div>
+      </div>
+
+      <!-- User Profile -->
+      <div class="user-profile">
+
+        <div class="profile-avatar">
+          {{ userName.charAt(0).toUpperCase() }}
+        </div>
+
+        <div class="profile-details">
+          <strong>{{ userName }}</strong>
+          <small>Personal Account</small>
+        </div>
+
+        <button class="logout-button"
+                (click)="logout()"
+                title="Logout">
+          ⇥
+        </button>
+
+      </div>
+
+    </div>
+
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- Header -->
+    <header class="top-header">
+
+      <div class="header-left">
+
+        <div class="mobile-brand">
+          Daily<span>Flow</span>
+        </div>
+
+        <div class="header-search">
+          <span>⌕</span>
+          <input type="text" placeholder="Search tasks, habits...">
+          <small>⌘ K</small>
+        </div>
+
+      </div>
+
+      <div class="header-right">
+
+        <div class="header-date">
+          <span>●</span>
+          {{ currentDate | date:'EEEE, dd MMM yyyy' }}
+        </div>
+
+        <button class="icon-button" title="Notifications">
+          ♧
+          <span class="notification-dot"></span>
+        </button>
+
+        <div class="header-divider"></div>
+
+        <div class="header-user">
+
+          <div class="header-avatar">
+            {{ userName.charAt(0).toUpperCase() }}
+          </div>
+
+          <div class="header-user-info">
+            <strong>{{ userName }}</strong>
+            <small>Personal Planner</small>
+          </div>
+
+          <button class="logout-text-button"
+                  (click)="logout()">
+            Logout
+          </button>
+
+        </div>
+
+      </div>
+
+    </header>
+
+    <!-- Page Content -->
+    <div class="page-content">
+      <router-outlet></router-outlet>
+    </div>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+
+      <div class="footer-left">
+        © 2026 <strong>DailyFlow</strong>. All rights reserved.
+      </div>
+
+      <div class="footer-right">
+        <span>Privacy Policy</span>
+        <span>Terms of Service</span>
+        <span>Made with <b>♥</b> for better living.</span>
+      </div>
+
+    </footer>
+
+  </main>
+
+  <!-- Logout Confirmation Modal -->
+  <div class="modal-overlay"
+       *ngIf="showLogoutModal"
+       (click)="cancelLogout()">
+
+    <div class="logout-modal"
+         (click)="$event.stopPropagation()">
+
+      <div class="modal-icon">↗</div>
+
+      <h2>Leaving so soon?</h2>
+
+      <p>
+        Are you sure you want to log out of your DailyFlow account?
+      </p>
+
+      <div class="modal-actions">
+
+        <button class="cancel-btn"
+                (click)="cancelLogout()">
+          Stay Logged In
+        </button>
+
+        <button class="confirm-btn"
+                (click)="confirmLogout()">
+          Yes, Logout
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

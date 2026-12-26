@@ -1,0 +1,1120 @@
+
+<div class="routine-page">
+
+  <!-- Page Header -->
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">PLAN YOUR WEEK</span>
+      <h1>Weekly Routine</h1>
+      <p>Build a consistent routine and make every day productive.</p>
+    </div>
+
+    <button type="button" class="primary-btn" (click)="openAddRoutine()">
+      <span>＋</span> Add Routine
+    </button>
+  </header>
+
+  <!-- Overview Statistics -->
+  <section class="stats-grid">
+
+    <div class="stat-card">
+      <div class="stat-icon purple">▦</div>
+      <div>
+        <span>Total Routines</span>
+        <h2>{{ totalRoutines }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon blue">◷</div>
+      <div>
+        <span>Today's Routines</span>
+        <h2>{{ todayRoutines }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon green">☀</div>
+      <div>
+        <span>Morning Routines</span>
+        <h2>{{ morningRoutines }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon orange">▣</div>
+      <div>
+        <span>Selected Day</span>
+        <h2>{{ selectedDayCount }}</h2>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- Weekly Planner -->
+  <section class="planner-section">
+
+    <div class="section-heading">
+      <div>
+        <h2>Your Weekly Planner</h2>
+        <p>Select a day to manage your daily routine.</p>
+      </div>
+
+      <span class="week-label">7 DAYS · WEEKLY PLAN</span>
+    </div>
+
+    <!-- Week Navigation -->
+    <div class="week-navigation">
+
+      <button
+        type="button"
+        class="week-nav-btn"
+        (click)="previousWeek()">
+        ‹ Previous
+      </button>
+
+      <div class="week-current">
+        <strong>{{ weekLabel }}</strong>
+
+        <button
+          *ngIf="weekOffset !== 0"
+          type="button"
+          class="today-btn"
+          (click)="currentWeek()">
+          Go to Current Week
+        </button>
+
+        <span *ngIf="weekOffset === 0">Current Week</span>
+      </div>
+
+      <button
+        type="button"
+        class="week-nav-btn"
+        [disabled]="weekOffset >= 0"
+        (click)="nextWeek()">
+        Next ›
+      </button>
+
+    </div>
+
+    <!-- Day Selector -->
+    <div class="day-selector">
+
+      <button
+        type="button"
+        *ngFor="let day of days"
+        class="day-btn"
+        [class.active]="selectedDay === day"
+        (click)="selectDay(day)">
+
+        <span class="day-short">{{ day.substring(0, 3) }}</span>
+        <strong>{{ day.substring(0, 1) }}</strong>
+        <span class="day-count">{{ getDayCount(day) }}</span>
+
+      </button>
+
+    </div>
+
+    <!-- Routine Toolbar -->
+    <div class="routine-toolbar">
+
+      <div>
+        <h2>{{ selectedDay }}'s Schedule</h2>
+        <p>
+          {{ filteredRoutines.length }} routines planned
+          · {{ getSelectedDate() }}
+        </p>
+      </div>
+
+      <div class="toolbar-actions">
+
+        <div class="search-box">
+          <span>⌕</span>
+          <input
+            type="text"
+            placeholder="Search routines..."
+            [(ngModel)]="searchText">
+        </div>
+
+        <button
+          type="button"
+          class="add-small-btn"
+          (click)="openAddRoutine()">
+          + Add
+        </button>
+
+        <button
+          type="button"
+          class="history-btn"
+          (click)="openWeeklyHistory()">
+          ◷ Weekly History
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- Completion Statistics -->
+    <section class="completion-summary" *ngIf="!loading">
+
+      <div class="completion-summary-header">
+        <div>
+          <h3>Daily Performance</h3>
+          <p>Track your routine completion for {{ selectedDay }}.</p>
+        </div>
+
+        <span class="performance-date">
+          {{ getSelectedDate() }}
+        </span>
+      </div>
+
+      <div class="completion-stats">
+
+        <div class="completion-stat pending-stat">
+          <span class="completion-stat-icon">◷</span>
+          <div>
+            <strong>{{ pendingCount }}</strong>
+            <span>Pending</span>
+          </div>
+        </div>
+
+        <div class="completion-stat completed-stat">
+          <span class="completion-stat-icon">✓</span>
+          <div>
+            <strong>{{ completedCount }}</strong>
+            <span>Completed</span>
+          </div>
+        </div>
+
+        <div class="completion-stat missed-stat">
+          <span class="completion-stat-icon">✕</span>
+          <div>
+            <strong>{{ missedCount }}</strong>
+            <span>Missed</span>
+          </div>
+        </div>
+
+        <div class="completion-stat skipped-stat">
+          <span class="completion-stat-icon">↷</span>
+          <div>
+            <strong>{{ skippedCount }}</strong>
+            <span>Skipped</span>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="progress-info">
+        <span>Completion Progress</span>
+
+        <strong>
+          {{ filteredRoutines.length
+            ? ((completedCount / filteredRoutines.length) * 100 | number:'1.0-0')
+            : 0 }}%
+        </strong>
+      </div>
+
+      <div class="progress-track">
+        <div
+          class="progress-fill"
+          [style.width]="(filteredRoutines.length
+            ? (completedCount / filteredRoutines.length) * 100
+            : 0) + '%'">
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Loading -->
+    <div class="state-message" *ngIf="loading">
+      <div class="loader"></div>
+      <p>Loading your routines...</p>
+    </div>
+
+    <!-- Error -->
+    <div class="error-message" *ngIf="errorMessage && !showModal">
+      {{ errorMessage }}
+      <button type="button" (click)="loadRoutines()">Retry</button>
+    </div>
+
+    <!-- Routine List -->
+    <div class="routine-list" *ngIf="!loading">
+
+      <article
+        class="routine-card"
+        *ngFor="let routine of filteredRoutines; trackBy: trackByRoutineId"
+        [ngClass]="'routine-' + routine.completionStatus.toLowerCase()">
+
+        <!-- Time -->
+        <div class="time-column">
+          <strong>{{ formatTime(routine.routineTime) }}</strong>
+          <span class="timeline-dot"></span>
+        </div>
+
+        <!-- Routine Content -->
+        <div class="routine-content">
+
+          <div class="routine-top">
+
+            <div>
+              <span class="category-label">
+                {{ routine.category || 'Personal' }}
+              </span>
+
+              <h3>{{ routine.title }}</h3>
+
+              <p *ngIf="routine.description">
+                {{ routine.description }}
+              </p>
+            </div>
+
+            <div class="routine-top-right">
+
+              <span
+                class="priority-badge"
+                [ngClass]="(routine.priority || 'Medium').toLowerCase()">
+                {{ routine.priority || 'Medium' }}
+              </span>
+
+              <span
+                class="completion-badge"
+                [ngClass]="routine.completionStatus.toLowerCase()">
+
+                <ng-container [ngSwitch]="routine.completionStatus">
+                  <span *ngSwitchCase="'COMPLETED'">✓ Completed</span>
+                  <span *ngSwitchCase="'MISSED'">✕ Missed</span>
+                  <span *ngSwitchCase="'SKIPPED'">↷ Skipped</span>
+                  <span *ngSwitchDefault>◷ Pending</span>
+                </ng-container>
+
+              </span>
+
+            </div>
+
+          </div>
+
+          <!-- Routine Information -->
+          <div class="routine-info">
+
+            <span class="routine-day">
+              ▦ {{ routine.dayOfWeek }}
+            </span>
+
+            <span class="routine-duration">
+              ◷ {{ routine.durationMinutes || 30 }} min
+            </span>
+
+            <span
+              class="routine-reminder"
+              [class.reminder-off]="!routine.reminderEnabled">
+
+              <ng-container *ngIf="routine.reminderEnabled">
+                🔔 {{ routine.reminderMinutesBefore || 10 }} min reminder
+              </ng-container>
+
+              <ng-container *ngIf="!routine.reminderEnabled">
+                🔕 Reminder off
+              </ng-container>
+
+            </span>
+
+          </div>
+
+          <!-- Completion Actions -->
+          <div class="completion-actions">
+
+            <ng-container *ngIf="canUpdateSelectedDate">
+
+              <ng-container *ngIf="routine.completionStatus === 'PENDING'">
+
+                <button
+                  type="button"
+                  class="complete-btn"
+                  [disabled]="routine.actionLoading"
+                  (click)="completeRoutine(routine)">
+                  {{ routine.actionLoading ? 'Updating...' : '✓ Complete' }}
+                </button>
+
+                <button
+                  type="button"
+                  class="skip-btn"
+                  [disabled]="routine.actionLoading"
+                  (click)="skipRoutine(routine)">
+                  Skip
+                </button>
+
+              </ng-container>
+
+              <button
+                *ngIf="routine.completionStatus === 'COMPLETED'"
+                type="button"
+                class="undo-btn"
+                [disabled]="routine.actionLoading"
+                (click)="resetRoutine(routine)">
+                ↶ Undo Completion
+              </button>
+
+              <button
+                *ngIf="routine.completionStatus === 'SKIPPED'"
+                type="button"
+                class="undo-btn"
+                [disabled]="routine.actionLoading"
+                (click)="resetRoutine(routine)">
+                ↶ Undo Skip
+              </button>
+
+              <div
+                *ngIf="routine.completionStatus === 'MISSED'"
+                class="missed-notice">
+                <span>✕</span>
+                <span>Time expired. This routine was missed.</span>
+              </div>
+
+            </ng-container>
+
+            <span
+              *ngIf="!canUpdateSelectedDate"
+              class="future-date-note">
+
+              {{ getSelectedDate() < getTodayDate()
+                ? 'Past routine – status is locked'
+                : 'Future routine – actions unavailable' }}
+
+            </span>
+
+          </div>
+
+          <!-- Routine Management -->
+          <div class="routine-footer">
+
+            <div class="routine-actions">
+
+              <button
+                type="button"
+                class="edit-btn"
+                (click)="editRoutine(routine)">
+                Edit
+              </button>
+
+              <button
+                type="button"
+                class="delete-btn"
+                [disabled]="deletingId === routine.id"
+                (click)="deleteRoutine(routine)">
+                {{ deletingId === routine.id ? 'Deleting...' : 'Delete' }}
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </article>
+
+      <!-- Empty State -->
+      <div class="empty-state" *ngIf="filteredRoutines.length === 0">
+
+        <div class="empty-icon">◷</div>
+
+        <h3>No routines planned</h3>
+
+        <p>
+          You haven't added any routines for {{ selectedDay }} yet.
+          Start building your weekly schedule.
+        </p>
+
+        <button
+          type="button"
+          class="primary-btn"
+          (click)="openAddRoutine()">
+          + Create First Routine
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- WEEKLY HISTORY -->
+  <section class="weekly-history-section" *ngIf="showWeeklyHistory">
+
+    <div class="history-header">
+
+      <div>
+        <span class="eyebrow">YOUR PROGRESS</span>
+        <h2>Weekly Routine History</h2>
+        <p>Review your routine performance for {{ weekLabel }}.</p>
+      </div>
+
+      <button
+        type="button"
+        class="close-history-btn"
+        (click)="closeWeeklyHistory()">
+        ✕
+      </button>
+
+    </div>
+
+    <!-- History Week Navigation -->
+    <div class="history-week-bar">
+
+      <button
+        type="button"
+        class="week-nav-btn"
+        (click)="previousWeek()">
+        ‹ Previous
+      </button>
+
+      <strong>{{ weekLabel }}</strong>
+
+      <button
+        type="button"
+        class="week-nav-btn"
+        [disabled]="weekOffset >= 0"
+        (click)="nextWeek()">
+        Next ›
+      </button>
+
+    </div>
+
+    <!-- History Loading -->
+    <div class="state-message" *ngIf="historyLoading">
+      <div class="loader"></div>
+      <p>Loading weekly history...</p>
+    </div>
+
+    <!-- History Error -->
+    <div class="error-message" *ngIf="historyError">
+      {{ historyError }}
+
+      <button
+        type="button"
+        (click)="loadWeeklyHistory()">
+        Retry
+      </button>
+    </div>
+
+    <ng-container *ngIf="!historyLoading && !historyError">
+<!-- Weekly Performance Summary -->
+<section class="weekly-summary-section">
+
+  <div class="summary-heading">
+    <div>
+      <h3>Weekly Performance Summary</h3>
+      <p>Complete overview of your weekly routine activities.</p>
+    </div>
+  </div>
+
+  <div class="state-message" *ngIf="summaryLoading">
+    <div class="loader"></div>
+    <p>Loading performance summary...</p>
+  </div>
+
+  <div class="error-message" *ngIf="summaryError">
+    {{ summaryError }}
+    <button type="button" (click)="loadWeeklySummaries()">
+      Retry
+    </button>
+  </div>
+
+  <div class="completion-stats" *ngIf="!summaryLoading">
+
+    <div class="completion-stat pending-stat">
+      <span class="completion-stat-icon">◷</span>
+      <div>
+        <strong>{{ weeklySummary.PENDING }}</strong>
+        <span>Pending</span>
+      </div>
+    </div>
+
+    <div class="completion-stat completed-stat">
+      <span class="completion-stat-icon">✓</span>
+      <div>
+        <strong>{{ weeklySummary.COMPLETED }}</strong>
+        <span>Completed</span>
+      </div>
+    </div>
+
+    <div class="completion-stat missed-stat">
+      <span class="completion-stat-icon">✕</span>
+      <div>
+        <strong>{{ weeklySummary.MISSED }}</strong>
+        <span>Missed</span>
+      </div>
+    </div>
+
+    <div class="completion-stat skipped-stat">
+      <span class="completion-stat-icon">↷</span>
+      <div>
+        <strong>{{ weeklySummary.SKIPPED }}</strong>
+        <span>Skipped</span>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="progress-info" *ngIf="!summaryLoading">
+    <span>Weekly Completion Rate</span>
+    <strong>{{ weeklySummaryPercentage }}%</strong>
+  </div>
+
+  <div class="progress-track" *ngIf="!summaryLoading">
+    <div
+      class="progress-fill"
+      [style.width]="weeklySummaryPercentage + '%'">
+    </div>
+  </div>
+
+</section>
+<!-- Daily Performance Breakdown -->
+<section class="daily-summary-section">
+
+  <div class="summary-heading">
+    <div>
+      <h3>Daily Performance Breakdown</h3>
+      <p>Check your progress day by day.</p>
+    </div>
+  </div>
+
+  <div class="daily-summary-list">
+
+    <div
+      class="daily-summary-card"
+      *ngFor="let daySummary of dailySummary">
+
+      <div class="daily-summary-header">
+        <div>
+          <strong>{{ daySummary.routineDate | date:'EEEE' }}</strong>
+          <span>{{ daySummary.routineDate | date:'dd MMM yyyy' }}</span>
+        </div>
+
+        <strong class="daily-percentage">
+          {{ getDailyCompletionPercentage(daySummary.routineDate) }}%
+        </strong>
+      </div>
+
+      <div class="daily-status-counts">
+
+        <span class="daily-completed">
+          ✓ {{ daySummary.COMPLETED }}
+        </span>
+
+        <span class="daily-pending">
+          ◷ {{ daySummary.PENDING }}
+        </span>
+
+        <span class="daily-missed">
+          ✕ {{ daySummary.MISSED }}
+        </span>
+
+        <span class="daily-skipped">
+          ↷ {{ daySummary.SKIPPED }}
+        </span>
+
+      </div>
+
+      <div class="progress-track">
+        <div
+          class="progress-fill"
+          [style.width]="getDailyCompletionPercentage(daySummary.routineDate) + '%'">
+        </div>
+      </div>
+
+    </div>
+
+    <div class="empty-state" *ngIf="dailySummary.length === 0 && !summaryLoading">
+      <h3>No daily summary available</h3>
+      <p>There are no saved routine records for this week.</p>
+    </div>
+
+  </div>
+
+</section>
+      <!-- History Statistics -->
+      <div class="history-stats-grid">
+
+        <div class="history-stat-card">
+          <span>Total Records</span>
+          <strong>{{ historyTotalCount }}</strong>
+        </div>
+
+        <div class="history-stat-card completed-history">
+          <span>Completed</span>
+          <strong>{{ historyCompletedCount }}</strong>
+        </div>
+
+        <div class="history-stat-card missed-history">
+          <span>Missed</span>
+          <strong>{{ historyMissedCount }}</strong>
+        </div>
+
+        <div class="history-stat-card skipped-history">
+          <span>Skipped</span>
+          <strong>{{ historySkippedCount }}</strong>
+        </div>
+
+        <div class="history-stat-card pending-history">
+          <span>Pending Records</span>
+          <strong>{{ historyPendingCount }}</strong>
+        </div>
+
+      </div>
+
+<!-- Weekly Summary -->
+<div class="weekly-summary-panel">
+
+  <div class="summary-heading">
+    <div>
+      <h3>Weekly Performance Overview</h3>
+      <p>Your overall routine performance this week.</p>
+    </div>
+
+    <span class="summary-percentage">
+      {{ weeklySummaryPercentage }}%
+    </span>
+  </div>
+
+  <div class="summary-progress-track">
+    <div
+      class="summary-progress-fill"
+      [style.width]="weeklySummaryPercentage + '%'">
+    </div>
+  </div>
+
+  <div class="weekly-summary-grid">
+
+    <div class="summary-card completed-summary">
+      <span>✓</span>
+      <div>
+        <strong>{{ weeklySummary.COMPLETED }}</strong>
+        <small>Completed</small>
+      </div>
+    </div>
+
+    <div class="summary-card missed-summary">
+      <span>✕</span>
+      <div>
+        <strong>{{ weeklySummary.MISSED }}</strong>
+        <small>Missed</small>
+      </div>
+    </div>
+
+    <div class="summary-card pending-summary">
+      <span>◷</span>
+      <div>
+        <strong>{{ weeklySummary.PENDING }}</strong>
+        <small>Pending</small>
+      </div>
+    </div>
+
+    <div class="summary-card skipped-summary">
+      <span>↷</span>
+      <div>
+        <strong>{{ weeklySummary.SKIPPED }}</strong>
+        <small>Skipped</small>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="summary-total">
+    <span>Total tracked routines</span>
+    <strong>{{ weeklySummaryTotal }}</strong>
+  </div>
+
+</div>
+
+<!-- Daily Performance Breakdown -->
+<div class="daily-summary-section">
+
+  <div class="daily-summary-heading">
+    <h3>Daily Performance</h3>
+    <p>Check your progress day by day.</p>
+  </div>
+
+  <div class="daily-summary-grid">
+
+    <div
+      class="daily-summary-card"
+      *ngFor="let day of dailySummary">
+
+      <div class="daily-summary-top">
+        <div>
+          <strong>{{ day.routineDate | date:'EEEE' }}</strong>
+          <span>{{ day.routineDate | date:'dd MMM yyyy' }}</span>
+        </div>
+
+        <div class="daily-percentage">
+          {{ getDailyCompletionPercentage(day.routineDate) }}%
+        </div>
+      </div>
+
+      <div class="daily-progress-track">
+        <div
+          class="daily-progress-fill"
+          [style.width]="getDailyCompletionPercentage(day.routineDate) + '%'">
+        </div>
+      </div>
+
+      <div class="daily-status-counts">
+        <span class="daily-completed">
+          ✓ {{ day.COMPLETED }}
+        </span>
+
+        <span class="daily-missed">
+          ✕ {{ day.MISSED }}
+        </span>
+
+        <span class="daily-pending">
+          ◷ {{ day.PENDING }}
+        </span>
+
+        <span class="daily-skipped">
+          ↷ {{ day.SKIPPED }}
+        </span>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="state-message" *ngIf="summaryLoading">
+    <p>Loading performance summary...</p>
+  </div>
+
+  <div class="error-message" *ngIf="summaryError">
+    {{ summaryError }}
+    <button type="button" (click)="loadWeeklySummaries()">Retry</button>
+  </div>
+
+</div>
+
+      <!-- History Progress -->
+      <div class="history-progress-card">
+
+        <div class="progress-info">
+          <span>Weekly Completion Rate</span>
+          <strong>{{ historyCompletionPercentage }}%</strong>
+        </div>
+
+        <div class="progress-track">
+          <div
+            class="progress-fill"
+            [style.width]="historyCompletionPercentage + '%'">
+          </div>
+        </div>
+
+      </div>
+
+      <!-- History Day Filter -->
+      <div class="history-filter">
+
+        <label>Filter by day</label>
+
+        <select [(ngModel)]="selectedHistoryDay">
+          <option value="All">All Days</option>
+
+          <option
+            *ngFor="let day of historyDays"
+            [value]="day">
+            {{ day }}
+          </option>
+        </select>
+
+      </div>
+
+      <!-- History Records -->
+      <div class="history-list">
+
+        <article
+          class="history-item"
+          *ngFor="let item of filteredWeeklyHistory">
+
+          <div class="history-item-date">
+            <strong>{{ item.routineDaySnapshot || 'Routine' }}</strong>
+            <span>{{ item.routineDate | date:'dd MMM yyyy' }}</span>
+          </div>
+
+          <div class="history-item-content">
+
+            <h3>
+              {{ item.routineTitleSnapshot || 'Routine' }}
+            </h3>
+
+            <p>
+              {{ item.routineTimeSnapshot || '--:--' }}
+              <span *ngIf="item.durationMinutesSnapshot">
+                · {{ item.durationMinutesSnapshot }} minutes
+              </span>
+            </p>
+
+          </div>
+
+          <span
+            class="history-status"
+            [ngClass]="item.status.toLowerCase()">
+
+            <ng-container [ngSwitch]="item.status">
+              <span *ngSwitchCase="'COMPLETED'">✓ Completed</span>
+              <span *ngSwitchCase="'MISSED'">✕ Missed</span>
+              <span *ngSwitchCase="'SKIPPED'">↷ Skipped</span>
+              <span *ngSwitchDefault>◷ Pending</span>
+            </ng-container>
+
+          </span>
+
+        </article>
+
+        <!-- No History -->
+        <div
+          class="empty-state history-empty"
+          *ngIf="filteredWeeklyHistory.length === 0">
+
+          <div class="empty-icon">◷</div>
+
+          <h3>No history available</h3>
+
+          <p>
+            No saved routine completion records found for this selection.
+          </p>
+
+        </div>
+
+      </div>
+
+    </ng-container>
+
+  </section>
+
+  <!-- Add / Edit Modal -->
+  <div class="modal-overlay" *ngIf="showModal">
+
+    <div class="routine-modal">
+
+      <div class="modal-header">
+
+        <div>
+          <span class="eyebrow">WEEKLY PLANNER</span>
+          <h2>{{ editingRoutineId ? 'Edit Routine' : 'Create Routine' }}</h2>
+          <p>Organize your activity and stay consistent.</p>
+        </div>
+
+        <button
+          type="button"
+          class="close-btn"
+          (click)="closeModal()">×</button>
+
+      </div>
+
+      <form (ngSubmit)="saveRoutine()" #routineForm="ngForm">
+
+        <div class="form-group">
+          <label>Routine Title *</label>
+          <input
+            type="text"
+            name="title"
+            [(ngModel)]="form.title"
+            placeholder="e.g. Morning Exercise"
+            maxlength="100"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label>Description</label>
+          <textarea
+            name="description"
+            [(ngModel)]="form.description"
+            placeholder="Add details about your routine..."
+            rows="3"
+            maxlength="500">
+          </textarea>
+        </div>
+
+        <!-- Day and Time -->
+        <div class="form-row">
+
+          <div class="form-group">
+            <label>Day *</label>
+
+            <select
+              name="dayOfWeek"
+              [(ngModel)]="form.dayOfWeek"
+              required>
+
+              <option *ngFor="let day of days" [value]="day">
+                {{ day }}
+              </option>
+
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Time *</label>
+
+            <input
+              type="time"
+              name="routineTime"
+              [(ngModel)]="form.routineTime"
+              required>
+          </div>
+
+        </div>
+
+        <!-- Category and Priority -->
+        <div class="form-row">
+
+          <div class="form-group">
+            <label>Category</label>
+
+            <select name="category" [(ngModel)]="form.category">
+              <option value="Personal">Personal</option>
+              <option value="Work">Work</option>
+              <option value="Health">Health & Fitness</option>
+              <option value="Learning">Learning</option>
+              <option value="Family">Family</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Priority</label>
+
+            <select name="priority" [(ngModel)]="form.priority">
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+            </select>
+          </div>
+
+        </div>
+
+        <!-- Duration -->
+        <div class="settings-panel">
+
+          <div class="settings-heading">
+            <div class="settings-icon">⏱</div>
+
+            <div>
+              <h3>Routine Duration</h3>
+              <p>How long will this activity take?</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Duration (Minutes)</label>
+
+            <input
+              type="number"
+              name="durationMinutes"
+              [(ngModel)]="form.durationMinutes"
+              min="1"
+              max="1440"
+              required>
+
+            <small>Enter duration between 1 and 1440 minutes.</small>
+          </div>
+
+        </div>
+
+        <!-- Reminder Settings -->
+        <div class="settings-panel reminder-panel">
+
+          <div class="reminder-header">
+
+            <div class="settings-heading">
+              <div class="settings-icon">🔔</div>
+
+              <div>
+                <h3>Reminder Notification</h3>
+                <p>Get notified before your routine starts.</p>
+              </div>
+            </div>
+
+            <label class="toggle-switch">
+              <input
+                type="checkbox"
+                name="reminderEnabled"
+                [(ngModel)]="form.reminderEnabled">
+
+              <span class="toggle-slider"></span>
+            </label>
+
+          </div>
+
+          <div class="form-group" *ngIf="form.reminderEnabled">
+
+            <label>Remind Me Before</label>
+
+            <select
+              name="reminderMinutesBefore"
+              [(ngModel)]="form.reminderMinutesBefore"
+              required>
+
+              <option [ngValue]="5">5 Minutes Before</option>
+              <option [ngValue]="10">10 Minutes Before</option>
+              <option [ngValue]="15">15 Minutes Before</option>
+              <option [ngValue]="30">30 Minutes Before</option>
+
+            </select>
+
+          </div>
+
+          <div class="reminder-preview" *ngIf="form.reminderEnabled">
+            <span>🔔</span>
+
+            <p>
+              You will be reminded
+              <strong>{{ form.reminderMinutesBefore }} minutes</strong>
+              before this routine.
+            </p>
+          </div>
+
+          <div class="reminder-disabled" *ngIf="!form.reminderEnabled">
+            Notifications are turned off for this routine.
+          </div>
+
+        </div>
+
+        <!-- Form Error -->
+        <div class="modal-error" *ngIf="errorMessage">
+          {{ errorMessage }}
+        </div>
+
+        <!-- Modal Actions -->
+        <div class="modal-actions">
+
+          <button
+            type="button"
+            class="cancel-btn"
+            (click)="closeModal()">
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            class="primary-btn"
+            [disabled]="saving || !routineForm.valid">
+
+            {{ saving
+              ? 'Saving...'
+              : (editingRoutineId ? 'Update Routine' : 'Create Routine') }}
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+  <!-- Success Toast -->
+  <div class="success-toast" *ngIf="successMessage">
+    <span>✓</span>
+    {{ successMessage }}
+  </div>
+
+</div>

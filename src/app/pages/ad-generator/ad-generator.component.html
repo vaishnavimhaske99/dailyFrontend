@@ -1,0 +1,222 @@
+
+<div class="task-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <a routerLink="/dashboard" class="back-link">← Back to Dashboard</a>
+      <h1>My Daily Tasks <span>✦</span></h1>
+      <p>Plan your day, stay focused and make every moment count.</p>
+    </div>
+
+    <div class="date-badge">
+      <span>📅</span>
+      {{ currentDate | date:'EEEE, dd MMM yyyy' }}
+    </div>
+  </div>
+
+  <!-- Task Summary -->
+  <div class="task-summary">
+    <div class="summary-card">
+      <div class="summary-icon purple">☑</div>
+      <div>
+        <small>Total Tasks</small>
+        <h2>{{ tasks.length }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon green">✓</div>
+      <div>
+        <small>Completed</small>
+        <h2>{{ getCompletedCount() }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon orange">◷</div>
+      <div>
+        <small>Pending</small>
+        <h2>{{ getPendingCount() }}</h2>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="task-content-grid">
+
+    <!-- Add Task Form -->
+    <div class="task-form-card">
+
+      <div class="card-heading">
+        <div class="heading-icon">＋</div>
+        <div>
+          <h2>{{ editingTaskId ? 'Edit Task' : 'Create New Task' }}</h2>
+          <p>Add your daily activity to stay organized.</p>
+        </div>
+      </div>
+
+      <div class="form-body">
+
+        <div class="form-group">
+          <label>Task Title <span>*</span></label>
+          <input
+            type="text"
+            [(ngModel)]="taskTitle"
+            placeholder="e.g. Complete project work">
+        </div>
+
+        <div class="form-group">
+          <label>Description</label>
+          <textarea
+            [(ngModel)]="taskDescription"
+            rows="3"
+            placeholder="Write a short description..."></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date <span>*</span></label>
+            <input type="date" [(ngModel)]="taskDate">
+          </div>
+
+          <div class="form-group">
+            <label>Time <span>*</span></label>
+            <input type="time" [(ngModel)]="taskTime">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Category</label>
+            <select [(ngModel)]="taskCategory">
+              <option value="Personal">Personal</option>
+              <option value="Work">Work</option>
+              <option value="Health">Health</option>
+              <option value="Learning">Learning</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Priority</label>
+            <select [(ngModel)]="taskPriority">
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button
+            class="save-button"
+            (click)="saveTask()">
+            {{ editingTaskId ? '✓ Update Task' : '+ Add Task' }}
+          </button>
+
+          <button
+            class="cancel-button"
+            *ngIf="editingTaskId"
+            (click)="resetForm()">
+            Cancel
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Task List -->
+    <div class="task-list-card">
+
+      <div class="list-header">
+        <div>
+          <h2>Today's Activities</h2>
+          <p>Manage your daily schedule.</p>
+        </div>
+
+        <span class="task-count">{{ tasks.length }} Tasks</span>
+      </div>
+
+      <!-- Filters -->
+      <div class="task-filters">
+        <button
+          [class.active]="selectedFilter === 'All'"
+          (click)="selectedFilter = 'All'">
+          All
+        </button>
+
+        <button
+          [class.active]="selectedFilter === 'Pending'"
+          (click)="selectedFilter = 'Pending'">
+          Pending
+        </button>
+
+        <button
+          [class.active]="selectedFilter === 'Completed'"
+          (click)="selectedFilter = 'Completed'">
+          Completed
+        </button>
+      </div>
+
+      <!-- Search -->
+      <div class="task-search">
+        <span>⌕</span>
+        <input
+          type="text"
+          [(ngModel)]="searchText"
+          placeholder="Search your tasks...">
+      </div>
+
+      <!-- Task Items -->
+      <div class="task-items" *ngIf="getFilteredTasks().length > 0">
+
+        <div class="task-item"
+          *ngFor="let task of getFilteredTasks()">
+
+          <div class="task-check"
+            [class.checked]="task.status === 'Completed'"
+            (click)="toggleTask(task.id)">
+            <span *ngIf="task.status === 'Completed'">✓</span>
+          </div>
+
+          <div class="task-info">
+            <h3 [class.completed-title]="task.status === 'Completed'">
+              {{ task.title }}
+            </h3>
+
+            <p>{{ task.description || 'No description added' }}</p>
+
+            <div class="task-meta">
+              <span>◷ {{ task.time }}</span>
+              <span class="category-label">{{ task.category }}</span>
+              <span class="priority-label" [ngClass]="task.priority.toLowerCase()">
+                {{ task.priority }}
+              </span>
+            </div>
+          </div>
+
+          <div class="task-actions">
+            <button title="Edit" (click)="editTask(task)">✎</button>
+            <button title="Delete" (click)="deleteTask(task.id)">×</button>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-tasks" *ngIf="getFilteredTasks().length === 0">
+        <div>☀</div>
+        <h3>No tasks found</h3>
+        <p>Add a new task and start organizing your day.</p>
+      </div>
+
+      <div class="list-footer">
+        <span>✦ Small steps create big results.</span>
+      </div>
+
+    </div>
+
+  </div>
+</div>
